@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128; }
+    
+    function getUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    
+    function getDeptId() {
+      let userDoc = getUserDoc();
+      return userDoc != null && userDoc.data != null ? userDoc.data.departmentId : 'NONE';
+    }
+
+    function isGM() { return isSignedIn() && getDeptId() == 'GM'; }
+    function isDept(deptId) { return isSignedIn() && getDeptId() == deptId; }
+    function incoming() { return request.resource.data; }
+
+    // User profiles
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Projects
+    match /projects/{projectId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && (isGM() || isDept('SALES')) && isValidProject(incoming());
+      allow update: if isSignedIn() && (isGM() || isDept('SALES')) && isValidProject(incoming());
+    }
+
+    function isValidProject(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.code is string && data.code.size() > 0 &&
+             data.status in ['進行中', '已完成', '暫停'];
+    }
+
+    // Logs
+    match /logs/{logId} {
+      // GM can see all. Others only see their own department's logs.
+      allow list, get: if isSignedIn() && (isGM() || resource.data.departmentId == getDeptId());
+      
+      allow create: if isSignedIn() && (
+        isGM() || (incoming().departmentId == getDeptId())
+      ) && isValidLog(incoming());
+
+      allow update: if isSignedIn() && (
+        isGM() || (incoming().departmentId == getDeptId() && resource.data.departmentId == getDeptId())
+      ) && isValidLog(incoming());
+      
+      allow delete: if isSignedIn() && isGM();
+    }
+
+    function isValidLog(data) {
+      return data.projectCode is string && data.projectCode.size() > 0 &&
+             data.taskName is string && data.taskName.size() > 0 &&
+             data.departmentId is string;
+    }
+  }
+}

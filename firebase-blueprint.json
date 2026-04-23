@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Construction or design project",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Project name" },
+        "code": { "type": "string", "description": "Unique project code" },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["進行中", "已完成", "暫停"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "creatorId": { "type": "string" },
+        "creatorDept": { "type": "string" }
+      },
+      "required": ["name", "code", "startDate", "endDate", "status"]
+    },
+    "WorkLog": {
+      "title": "Work Log",
+      "description": "Daily work log entry for a specific project and department",
+      "type": "object",
+      "properties": {
+        "projectCode": { "type": "string" },
+        "taskName": { "type": "string" },
+        "details": { "type": "string" },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "departmentName": { "type": "string" }
+      },
+      "required": ["projectCode", "taskName", "startDate", "endDate", "departmentId"]
+    },
+    "User": {
+      "title": "User",
+      "description": "System user with department assignment",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "USER"] }
+      },
+      "required": ["email", "departmentId"]
+    }
+  },
+  "firestore": {
+    "projects": {
+      "schema": "Project",
+      "description": "Collection of all projects"
+    },
+    "logs": {
+      "schema": "WorkLog",
+      "description": "Collection of department work logs"
+    },
+    "users": {
+      "schema": "User",
+      "description": "User profiles"
+    }
+  }
+}

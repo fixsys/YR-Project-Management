@@ -1,0 +1,6 @@
+{
+  "name": "傳案管理系統 (Yuan-Rong PM)",
+  "description": "具備跨部門權限管理、甘特圖看板、工作日誌與專案發起功能之工程傳案管理系統。",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
